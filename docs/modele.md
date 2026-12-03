@@ -122,8 +122,9 @@ ordre de grandeur, pas une mesure causale.
 - **Une seule année, une seule ville** : le modèle a appris sur le relevé 2016 de Seattle. Les
   bâtiments récents, les autres climats et l'évolution des usages ne sont pas représentés.
 - **Domaine borné** : l'API refuse ce qui sort du domaine d'entraînement (années 1900 à 2016, 1 à
-  76 étages, 13 quartiers, 23 types d'usage…). Dans ce domaine, les catégories rares (10 hôpitaux,
-  9 laboratoires) restent moins bien apprises.
+  76 étages, au plus 2 000 000 sf bâtis, 600 000 sf de parking et 10 usages, 13 quartiers, 23 types
+  d'usage…). Dans ce domaine, les catégories rares (10 hôpitaux, 9 laboratoires) restent moins bien
+  apprises.
 - **Erreur typique de 40 %** : un ordre de grandeur, pas une mesure. À ne pas utiliser pour une
   décision sur un bâtiment isolé.
 - **Consommation, pas émissions** : le modèle ne prédit pas le CO2 (dans le projet 3, le même modèle
