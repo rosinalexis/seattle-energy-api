@@ -40,7 +40,12 @@ def test_chaque_quartier_obtient_une_prediction(client, en_tetes, batiment, quar
         ("nombre_batiments", 50),
         ("nombre_etages", 1),
         ("nombre_etages", 76),
+        ("surface_batie", 2_000_000),
         ("surface_parking", 0),
+        ("surface_parking", 600_000),
+        ("nombre_usages", 1),
+        ("nombre_usages", 10),
+        ("part_usage_principal", 0.33),
         ("part_usage_principal", 1.0),
     ],
 )
