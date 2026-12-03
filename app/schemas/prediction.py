@@ -89,13 +89,26 @@ class Batiment(BaseModel):
     nombre_batiments: int = Field(ge=1, le=50, description="Nombre de bâtiments de la propriété.")
     # 76 : la plus haute tour de Seattle.
     nombre_etages: int = Field(ge=1, le=76, description="Nombre d'étages hors sol.")
-    surface_batie: float = Field(gt=0, description="Surface bâtie, en pieds carrés (sf).")
-    surface_parking: float = Field(ge=0, description="Surface de parking, en pieds carrés (sf).")
+    # Maximums un peu au-dessus des plus grandes valeurs du dataset (1 765 970 sf de surface
+    # bâtie, 512 608 sf de parking) : au-delà, le modèle n'a jamais rien vu.
+    surface_batie: float = Field(
+        gt=0, le=2_000_000, description="Surface bâtie, en pieds carrés (sf)."
+    )
+    surface_parking: float = Field(
+        ge=0, le=600_000, description="Surface de parking, en pieds carrés (sf)."
+    )
     quartier: Quartier = Field(description="Quartier de Seattle.")
     type_usage: TypeUsage = Field(description="Type d'usage principal du bâtiment.")
-    nombre_usages: int = Field(ge=1, description="Nombre d'usages différents, parking exclu.")
+    # 9 usages au plus dans le dataset.
+    nombre_usages: int = Field(
+        ge=1, le=10, description="Nombre d'usages différents, parking exclu."
+    )
+    # Calculée sur les 3 plus grands usages : le principal en occupe forcément au moins 1/3.
     part_usage_principal: float = Field(
-        gt=0, le=1, description="Part de la surface d'usage occupée par l'usage principal (0 à 1)."
+        ge=0.33,
+        le=1,
+        description="Part de l'usage principal dans la surface de ses 3 plus grands usages "
+        "(0,33 à 1).",
     )
     utilise_gaz: bool = Field(description="Le bâtiment est-il raccordé au gaz ?")
     utilise_vapeur: bool = Field(description="Le bâtiment est-il raccordé au réseau de vapeur ?")

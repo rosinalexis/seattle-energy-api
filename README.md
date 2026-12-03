@@ -76,6 +76,9 @@ uv run python -m scripts.create_db       # rôle de l'API, tables, droits
 uv run python -m scripts.load_dataset    # les 1 582 bâtiments du dataset
 ```
 
+Les deux scripts sont relançables : sur une base déjà prête, ils ne changent rien. Avec
+`docker compose up -d` (voir [Déploiement](#déploiement)), ils sont lancés automatiquement.
+
 Schéma, choix de conception, gestion des accès et scripts d'interrogation :
 [docs/base_de_donnees.md](docs/base_de_donnees.md).
 
@@ -150,14 +153,15 @@ Codes de réponse :
 | `422` | donnée invalide ou hors du domaine du modèle ; le message désigne le champ   |
 
 Le domaine accepté reprend celui des données d'entraînement (13 quartiers, 23 types d'usage, années
-1900 à 2016, 1 à 76 étages…) : en dehors, le modèle n'a jamais rien vu et sa prédiction ne vaudrait
-rien. Le détail de chaque champ est dans Swagger.
+1900 à 2016, 1 à 76 étages, au plus 2 000 000 sf bâtis et 10 usages…) : en dehors, le modèle n'a
+jamais rien vu et sa prédiction ne vaudrait rien. Un test vérifie que chacun des 1 582 bâtiments du
+dataset respecte ces bornes. Le détail de chaque champ est dans Swagger.
 
 ## Tests
 
 ```bash
 docker compose up -d db                                  # les tests utilisent un vrai PostgreSQL
-uv run pytest --cov=app                                  # 98 tests, couverture 100 % (minimum 95 %)
+uv run pytest --cov=app                                  # 107 tests, couverture 100 % (minimum 95 %)
 uv run pytest tests/unit                                 # tests unitaires seuls
 uv run pytest tests/functional                           # tests fonctionnels (API) seuls
 ```
@@ -180,13 +184,20 @@ Registry (GHCR) après chaque fusion dans une branche d'environnement :
 Chaque image est aussi étiquetée avec le hash du commit dont elle est issue. Avant publication, la CI
 lance l'image et l'appelle pour de vrai (test de fumée), avec la clé d'API de l'environnement.
 
-Lancer la production (API et PostgreSQL) sur n'importe quelle machine équipée de Docker :
+Lancer la production sur n'importe quelle machine équipée de Docker, sans Python ni uv (il suffit du
+`docker-compose.yml` et d'un `.env`) :
 
 ```bash
 docker compose pull && docker compose up -d     # image :prod (IMAGE_TAG=test pour la recette)
-uv run python -m scripts.create_db              # au premier lancement
-uv run python -m scripts.load_dataset
 ```
+
+Trois services démarrent dans l'ordre :
+
+| Service | Rôle |
+|---------|------|
+| `db`    | PostgreSQL 18 ; les données sont conservées dans un volume Docker |
+| `init`  | crée le rôle de l'API, les tables, les droits et charge les 1 582 bâtiments, puis s'arrête ; sur une base déjà prête, il ne change rien |
+| `api`   | ne démarre que si `init` a réussi ; reçoit seulement le rôle restreint |
 
 Ou construire l'image depuis le dépôt : `docker compose up -d --build`.
 

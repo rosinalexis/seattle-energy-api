@@ -106,6 +106,9 @@ uv run python -m scripts.create_db       # rôle de l'API, tables, droits (relan
 uv run python -m scripts.load_dataset    # 1 582 bâtiments (ne fait rien s'ils y sont déjà)
 ```
 
+Avec `docker compose up -d`, le service `init` lance ces deux scripts automatiquement avant l'API,
+avec le compte administrateur, puis s'arrête : l'API ne reçoit jamais ce compte.
+
 ## Interagir avec les données et le modèle
 
 | Script                                         | Rôle                                                                      |
