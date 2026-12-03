@@ -57,3 +57,11 @@ def test_preparer_donnees_reproduit_le_nettoyage_du_projet_3():
     assert not X.isna().any().any()
     # Le modèle s'entraîne exactement sur les champs que l'API reçoit.
     assert list(X.columns) == list(Batiment.model_fields)
+
+
+def test_tous_les_batiments_du_dataset_respectent_le_contrat_de_l_api():
+    # Les bornes de l'API ne doivent refuser aucun bâtiment sur lequel le modèle a appris.
+    X, _ = preparer_donnees(pd.read_csv(RAW_DATA_FILE))
+
+    for batiment in X.to_dict(orient="records"):
+        Batiment(**batiment)

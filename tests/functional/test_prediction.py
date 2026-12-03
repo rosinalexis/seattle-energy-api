@@ -62,10 +62,13 @@ def test_predict_refuse_une_mauvaise_cle(client, batiment):
         ("nombre_etages", 0),
         ("nombre_etages", 99),
         ("surface_batie", 0),
+        ("surface_batie", 2_000_001),
         ("surface_parking", -1),
+        ("surface_parking", 600_001),
         ("nombre_usages", 0),
+        ("nombre_usages", 11),
         ("part_usage_principal", 1.5),
-        ("part_usage_principal", 0),
+        ("part_usage_principal", 0.3),
     ],
 )
 def test_predict_refuse_une_valeur_invalide(client, batiment, en_tetes, champ, valeur):
