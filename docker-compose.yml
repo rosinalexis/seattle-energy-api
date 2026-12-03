@@ -1,8 +1,12 @@
 # L'API et sa base PostgreSQL. Les valeurs ${...} viennent du fichier .env.
 #
-#   docker compose up -d db                    # la base seule (développement local)
-#   docker compose up -d                       # la base et l'API
+#   docker compose up -d                          # tout : base, initialisation, API
+#   docker compose up -d db                       # la base seule (développement local)
 #   docker compose pull && docker compose up -d   # dernière image publiée de l'environnement
+
+# Connexion de l'API, utilisée par deux services : définie une fois (&url-api), réutilisée
+# ensuite (*url-api). Dans le réseau Compose, la base s'appelle « db », pas « localhost ».
+x-url-api: &url-api postgresql+psycopg://${API_DB_USER}:${API_DB_PASSWORD}@db:5432/${POSTGRES_DB}
 
 services:
   db:
@@ -23,6 +27,20 @@ services:
       timeout: 3s
       retries: 10
 
+  # Prépare la base : rôle de l'API, tables, droits, puis les 1 582 bâtiments. Les deux
+  # scripts sont relançables : sur une base déjà prête, ils ne changent rien. Puis il s'arrête.
+  init:
+    image: ghcr.io/rosinalexis/seattle-energy-api:${IMAGE_TAG:-prod}
+    command: sh -c ".venv/bin/python -m scripts.create_db && .venv/bin/python -m scripts.load_dataset"
+    environment:
+      # Seul ce conteneur jetable reçoit le compte administrateur, jamais l'API.
+      DATABASE_ADMIN_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Indique à create_db le rôle de l'API à créer et son mot de passe.
+      DATABASE_URL: *url-api
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     # Image publiée par la CI ; IMAGE_TAG choisit l'environnement (prod par défaut).
     image: ghcr.io/rosinalexis/seattle-energy-api:${IMAGE_TAG:-prod}
@@ -32,13 +50,12 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       API_KEY: ${API_KEY}
-      # Dans le réseau Compose, la base s'appelle « db », pas « localhost ». L'API se
-      # connecte avec son rôle restreint, jamais avec le compte administrateur.
-      DATABASE_URL: postgresql+psycopg://${API_DB_USER}:${API_DB_PASSWORD}@db:5432/${POSTGRES_DB}
-    # L'API vérifie la base au démarrage : elle attend que PostgreSQL soit prêt.
+      # Le rôle restreint, jamais le compte administrateur.
+      DATABASE_URL: *url-api
+    # L'API vérifie la base au démarrage : elle attend que l'initialisation ait réussi.
     depends_on:
-      db:
-        condition: service_healthy
+      init:
+        condition: service_completed_successfully
 
 volumes:
   donnees_postgres:
